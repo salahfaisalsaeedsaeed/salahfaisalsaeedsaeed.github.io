@@ -1937,6 +1937,14 @@ function isTechnologyCredential(row) {
 }
 
 function portfolioRecordCard(data, row, options = {}) {
+  if (row.text_only && row.schoolFiles?.length > 1) {
+    // Keep a single recognition in the totals while displaying each signed copy separately.
+    return row.schoolFiles.map((file, index) => honorTextCard({
+      ...row,
+      title: row.title + " (Copy " + (index + 1) + " of " + row.schoolFiles.length + ")",
+      schoolFiles: [file]
+    })).join("");
+  }
   if (row.text_only) return honorTextCard(row);
   return portfolioMediaCard(data, row, {
     collection: row._sourceCollection || options.collection || "credentials",
