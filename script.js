@@ -2307,19 +2307,38 @@ async function renderExperiences() {
     start_date: "2022-01-15",
     current: true,
     experience_type: "Full-time · On-site",
-    schoolFiles: [3, 2], period_label: "15 Jan 2022 – Present",
-    summary: "Developed the existing electronics laboratory and established the Robotics and Prototyping Laboratory. Responsibilities include teacher training, student projects and research mentorship.",
+    schoolFiles: [3], period_label: "15 Jan 2022 – Present",
+    summary: "Developed the existing electronics laboratory and established the Robotics and Prototyping Laboratory. Responsibilities include teacher training, laboratory management and student projects.",
     responsibilities: [
       "Delivered a six-month technical training program for physics teachers covering electrical fundamentals, electronic components, analog and digital circuits, measurement principles, experimental verification, circuit construction, Multisim-based simulation, and practical electronics applications.",
       "Established the school's Robotics and Prototyping Laboratory, organized its technical resources and hands-on activities, and equipped it with sensors, motors, Arduino and ESP32 platforms, and an Original Prusa MK4S 3D printer assembled from a kit.",
       "Selected and trained student groups through a progressive pathway from basic electricity, electronics, measurement, and circuit construction to Arduino, ESP32, sensors, motors, embedded systems, robotics, IoT, C++ fundamentals, and PCB design using Proteus.",
       "Trained students in MATLAB and Simulink for engineering modeling and simulation, and in the Artificial Bee Colony (ABC) optimization algorithm using MATLAB.",
-      "Mentored students for robotics, AI, embedded-systems, scientific-research, innovation, and science-communication competitions through project development, implementation, testing, research, presentations, and competition preparation.",
-      "Founded the annual Engineering Research and Academic Writing Training Program in 2024 as part of this full-time role. Each August–April cycle covers literature review, research ethics and manuscript preparation. Students contributed to two IEEE Xplore papers in 2024–25 and four in 2025–26."
+      "Mentored students for robotics, AI, embedded-systems, scientific-research, innovation, and science-communication competitions through project development, implementation, testing, research, presentations, and competition preparation."
     ],
-    tags: ["STEM Technical Education", "Laboratory Engineering", "Robotics", "Embedded Systems", "Research Mentorship"],
+    tags: ["STEM Technical Education", "Laboratory Engineering", "Robotics", "Embedded Systems"],
     visibility: "public",
     sort_order: 1,
+    _collection: "experiences"
+  };
+
+  const rassamResearchExperience = {
+    $id: "site:rassam-research-mentorship",
+    slug: "rassam-research-mentorship",
+    title: "Research Training & Student Mentorship",
+    organization: rassamStemExperience.organization,
+    location: rassamStemExperience.location,
+    experience_type: "Annual Training Program",
+    period_label: "Established in 2024 · August–April",
+    summary: "Founded the school’s annual Engineering Research and Academic Writing Training Program as part of the full-time STEM and laboratory engineering role.",
+    responsibilities: [
+      "Guided students in framing research questions, reviewing literature, comparing methods and identifying research gaps.",
+      "Mentored students in academic writing, citation, research integrity and conference paper preparation.",
+      "Students contributed to six papers published in IEEE Xplore, two in the 2024–25 cycle and four in 2025–26."
+    ],
+    tags: ["Research Mentorship", "Academic Writing", "Literature Review"],
+    schoolFiles: [2],
+    visibility: "public",
     _collection: "experiences"
   };
 
@@ -2372,6 +2391,7 @@ async function renderExperiences() {
   });
   const rows = [
     rassamStemExperience,
+    rassamResearchExperience,
     rassamPhysicsExperience,
     ...appwriteRows,
     ...(hasAlHasab ? [] : [alHasabExperience])
