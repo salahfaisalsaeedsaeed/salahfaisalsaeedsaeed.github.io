@@ -1207,6 +1207,10 @@ function localEvidenceModels(data, row, collection, appwriteModels = []) {
   const selected = collection === "experiences" ? specs : specs.slice(0, 1);
   if (!selected.length) return [];
 
+  return registerEvidenceModels(data, row, collection, selected, appwriteModels);
+}
+
+function registerEvidenceModels(data, row, collection, selected, appwriteModels = []) {
   data.localModelMap ||= new Map();
   return selected.map(spec => {
     const fallbackModel = (spec.assetIds || []).length
@@ -1251,6 +1255,9 @@ function injectRenderingStyles() {
   style.textContent = `
     .rendering-page-count{display:inline-flex;align-items:center;color:var(--muted);font-size:.68rem;font-weight:760}
     .private-evidence-note{margin-top:13px;padding:10px 12px;border-left:3px solid var(--border-strong);background:var(--surface-soft);color:var(--muted);font-size:.75rem;border-radius:0 6px 6px 0}
+    .school-certificate .portfolio-preview-button{display:grid;grid-template-rows:minmax(0,1fr) auto}
+    .school-certificate .portfolio-preview-button img{min-height:0;transform:none;object-fit:contain}
+    .school-certificate .github-pdf-preview-overlay{position:static;padding:10px 14px;background:#172f47}
     .asset-window img,.asset-preview-full img{width:100%;height:100%;object-fit:contain;background:var(--surface-soft)}
     .asset-preview-full{display:flex;align-items:center;justify-content:center;min-height:58vh;max-height:72vh;background:var(--surface-soft);border:1px solid var(--border);border-radius:8px;overflow:hidden}
     .asset-preview-full img{max-height:72vh}
@@ -1366,7 +1373,7 @@ function inlineAssetStrip(data, items, context = {}, options = {}) {
 }
 
 function portfolioMediaCard(data, row, options = {}) {
-  const assets = recordAssets(data, row, options.collection || "");
+  const assets = options.models || recordAssets(data, row, options.collection || "");
   const models = uniqueRows(assets.filter(item => item?.display_file_ids?.length), item => item.$id);
   const model = models[0] || null;
   const title = options.title || row.title || model?.title || "Portfolio record";
@@ -1746,8 +1753,7 @@ function taizResearchExcellenceAward() {
   };
 }
 
-function schoolDocuments(numbers = []) {
-  const documents = [
+const schoolDocumentsByNumber = [
   [
     "/media/assets/awards/1_Certificate_Lab_Development_Environment.pdf",
     "Laboratory development"
@@ -1777,8 +1783,9 @@ function schoolDocuments(numbers = []) {
     "Physics teaching"
   ]
 ];
+function schoolDocuments(numbers = []) {
   return numbers.map(number => {
-    const [url, label] = documents[number - 1];
+    const [url, label] = schoolDocumentsByNumber[number - 1];
     return `<a href="${url}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:1rem;margin-top:1rem;padding:.75rem;border:1px solid currentColor;border-radius:10px;text-decoration:none">
       <img src="${url.replace('.pdf', '.webp')}" alt="" width="66" height="93" loading="lazy" style="object-fit:contain;flex:none">
       <span>${escapeHTML(label)}<br><strong>Open PDF ↗</strong></span></a>`;
@@ -1808,7 +1815,6 @@ function rassamHonors() {
       description: "Recognition for laboratory development and improvement, including laboratory readiness, equipment organization, experiment preparation and development, technical troubleshooting, circuit testing, fault diagnosis, preventive and corrective maintenance, safe laboratory practice, and support for hands-on STEM learning.",
       visibility: "public",
       featured: false,
-      text_only: true,
       sort_order: 62
     },
     {
@@ -1820,7 +1826,6 @@ function rassamHonors() {
       description: "Recognition for professional service and contribution to the school's academic and technical environment, including responsibility, reliability, initiative, teamwork, practical problem-solving, technical training, STEM education, laboratory support, practical projects, and student guidance.",
       visibility: "public",
       featured: false,
-      text_only: true,
       sort_order: 63
     },
     {
@@ -1832,7 +1837,6 @@ function rassamHonors() {
       description: "Recognition for developing the existing electronics laboratory and establishing the Robotics and Prototyping Laboratory, defining technical needs and specifications, selecting equipment and components, preparing laboratory resources and engineering software, and providing ongoing hands-on training, technical guidance, and project support.",
       visibility: "public",
       featured: false,
-      text_only: true,
       sort_order: 64
     }
   ];
@@ -1842,21 +1846,6 @@ function mergeRassamHonors(rows = []) {
   const additions = rassamHonors();
   const keys = new Set(rows.map(row => normalizedKey(row.title)));
   return [...rows, ...additions.filter(row => !keys.has(normalizedKey(row.title)))];
-}
-
-function honorTextCard(row) {
-  const title = row.title || "Certificate of Appreciation";
-  const institution = row.issuer || "";
-  const description = row.description || "";
-  const year = row.year || "";
-  const category = prettyCategory(row.category || "Recognition");
-  return `<article class="honor-text-card">
-    <div class="honor-text-card-head"><span>${escapeHTML(category)}</span>${year ? `<time>${escapeHTML(year)}</time>` : ""}</div>
-    <h4>${escapeHTML(title)}</h4>
-    ${institution ? `<p class="portfolio-card-institution">${escapeHTML(institution)}</p>` : ""}
-    ${description ? `<p>${escapeHTML(description)}</p>` : ""}
-    ${schoolDocuments(row.schoolFiles)}
-  </article>`;
 }
 
 function mergeTaizResearchExcellenceAward(rows = []) {
@@ -1937,15 +1926,16 @@ function isTechnologyCredential(row) {
 }
 
 function portfolioRecordCard(data, row, options = {}) {
-  if (row.text_only && row.schoolFiles?.length > 1) {
-    // Keep a single recognition in the totals while displaying each signed copy separately.
-    return row.schoolFiles.map((file, index) => honorTextCard({
-      ...row,
-      title: row.title + " (Copy " + (index + 1) + " of " + row.schoolFiles.length + ")",
-      schoolFiles: [file]
-    })).join("");
+  if (row.schoolFiles?.length) {
+    return row.schoolFiles.map((number, index, files) => {
+      const [pdf] = schoolDocumentsByNumber[number - 1];
+      const title = files.length === 1 ? row.title : row.title + " (Copy " + (index + 1) + " of " + files.length + ")";
+      const models = registerEvidenceModels(data, { ...row, title }, "awards", [{
+        id: "school-certificate-" + number, files: [pdf], preview: pdf.replace(".pdf", ".webp")
+      }]);
+      return portfolioMediaCard(data, row, { ...options, title, models, extraClass: "school-certificate" });
+    }).join("");
   }
-  if (row.text_only) return honorTextCard(row);
   return portfolioMediaCard(data, row, {
     collection: row._sourceCollection || options.collection || "credentials",
     title: row.title,
