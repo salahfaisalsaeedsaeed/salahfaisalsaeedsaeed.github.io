@@ -1746,26 +1746,64 @@ function taizResearchExcellenceAward() {
   };
 }
 
-function rassamTextOnlyHonors() {
+function schoolDocuments(numbers = []) {
+  const documents = [
+  [
+    "/media/assets/awards/1_Certificate_Lab_Development_Environment.pdf",
+    "Laboratory development"
+  ],
+  [
+    "/media/assets/experience/2_Letter_Research_Training_Mentorship.pdf",
+    "Research training and mentorship"
+  ],
+  [
+    "/media/assets/experience/3_Letter_Employment_Experience_STEM_Lab_Engineer.pdf",
+    "Employment and laboratory engineering"
+  ],
+  [
+    "/media/assets/awards/4_Certificate_Professional_Service_Contribution.pdf",
+    "Professional service"
+  ],
+  [
+    "/media/assets/awards/5_Certificate_Electronics_Robotics_Lab_v1.pdf",
+    "Electronics and robotics laboratory · Copy 1"
+  ],
+  [
+    "/media/assets/awards/6_Certificate_Electronics_Robotics_Lab_v2.pdf",
+    "Electronics and robotics laboratory · Copy 2"
+  ],
+  [
+    "/media/assets/experience/7_Letter_Teaching_Experience_Physics_Teacher.pdf",
+    "Physics teaching"
+  ]
+];
+  return numbers.map(number => {
+    const [url, label] = documents[number - 1];
+    return `<a href="${url}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:1rem;margin-top:1rem;padding:.75rem;border:1px solid currentColor;border-radius:10px;text-decoration:none">
+      <img src="${url.replace('.pdf', '.webp')}" alt="" width="66" height="93" loading="lazy" style="object-fit:contain;flex:none">
+      <span>${escapeHTML(label)}<br><strong>Open PDF ↗</strong></span></a>`;
+  }).join("");
+}
+function rassamHonors() {
   const issuer = "Al-Shaheeda Ne'mah Ahmed Rassam Basic and Secondary School for Girls";
   return [
-    {
-      $id: "site:rassam-research-writing-appreciation-2026",
-      title: "Certificate of Appreciation — Engineering Research & Academic Writing Program",
-      issuer,
-      year: 2026,
-      category: "professional_recognition",
-      description: "Recognition for a leading role in establishing and implementing the school's Engineering Research and Academic Writing Training Program, providing structured training in scientific research, academic writing, critical reading, literature review, manuscript preparation, research ethics, and ongoing student research mentorship.",
-      visibility: "public",
-      featured: false,
-      text_only: true,
-      sort_order: 61
-    },
+
+
+
+
+
+
+
+
+
+
+
+
     {
       $id: "site:rassam-laboratory-development-appreciation-2026",
-      title: "Certificate of Appreciation — Laboratory Development",
+      title: "Certificate of Appreciation — Laboratory Development and Learning Environment",
       issuer,
-      year: 2026,
+      schoolFiles: [1],
       category: "professional_recognition",
       description: "Recognition for laboratory development and improvement, including laboratory readiness, equipment organization, experiment preparation and development, technical troubleshooting, circuit testing, fault diagnosis, preventive and corrective maintenance, safe laboratory practice, and support for hands-on STEM learning.",
       visibility: "public",
@@ -1775,9 +1813,9 @@ function rassamTextOnlyHonors() {
     },
     {
       $id: "site:rassam-professional-service-appreciation-2026",
-      title: "Certificate of Appreciation — Professional Excellence & Dedicated Service",
+      title: "Certificate of Appreciation — Professional Service and Contributions",
       issuer,
-      year: 2026,
+      schoolFiles: [4],
       category: "professional_recognition",
       description: "Recognition for professional service and contribution to the school's academic and technical environment, including responsibility, reliability, initiative, teamwork, practical problem-solving, technical training, STEM education, laboratory support, practical projects, and student guidance.",
       visibility: "public",
@@ -1787,9 +1825,9 @@ function rassamTextOnlyHonors() {
     },
     {
       $id: "site:rassam-robotics-lab-appreciation-2026",
-      title: "Certificate of Appreciation — Robotics & Prototyping Laboratory Development",
+      title: "Certificate of Appreciation — Electronics Laboratory Development and Establishment of the Robotics and Prototyping Laboratory",
       issuer,
-      year: 2026,
+      schoolFiles: [5, 6],
       category: "professional_recognition",
       description: "Recognition for developing the existing electronics laboratory and establishing the Robotics and Prototyping Laboratory, defining technical needs and specifications, selecting equipment and components, preparing laboratory resources and engineering software, and providing ongoing hands-on training, technical guidance, and project support.",
       visibility: "public",
@@ -1800,8 +1838,8 @@ function rassamTextOnlyHonors() {
   ];
 }
 
-function mergeRassamTextOnlyHonors(rows = []) {
-  const additions = rassamTextOnlyHonors();
+function mergeRassamHonors(rows = []) {
+  const additions = rassamHonors();
   const keys = new Set(rows.map(row => normalizedKey(row.title)));
   return [...rows, ...additions.filter(row => !keys.has(normalizedKey(row.title)))];
 }
@@ -1817,6 +1855,7 @@ function honorTextCard(row) {
     <h4>${escapeHTML(title)}</h4>
     ${institution ? `<p class="portfolio-card-institution">${escapeHTML(institution)}</p>` : ""}
     ${description ? `<p>${escapeHTML(description)}</p>` : ""}
+    ${schoolDocuments(row.schoolFiles)}
   </article>`;
 }
 
@@ -1942,7 +1981,7 @@ async function renderAwards() {
     .filter(isCommunityRecognitionCredential)
     .map(row => sourceRecord(row, "credentials"));
   let rows = uniqueRows(
-    mergeRassamTextOnlyHonors([...awardRows, ...credentialRecognition]),
+    mergeRassamHonors([...awardRows, ...credentialRecognition]),
     row => row.asset_id || normalizedKey(row.title)
   );
   if (!rows.length) return renderError(root);
@@ -2054,7 +2093,7 @@ function latestCredentialMatch(rows, predicate) {
 
 function selectedCredentialHighlights(data) {
   const honors = uniqueRows(
-    mergeRassamTextOnlyHonors(
+    mergeRassamHonors(
       mergeTaizResearchExcellenceAward((data.awards || []).filter(approvedRow).filter(isHonorRecord))
     ).map(row => sourceRecord(row, "awards")),
     row => row.asset_id || normalizedKey(row.title)
@@ -2099,7 +2138,7 @@ async function renderCredentials() {
   if (directoryRoot) {
     const credentials = credentialRowsForDisplay(data);
     const honorsCount = uniqueRows(
-      mergeRassamTextOnlyHonors(mergeTaizResearchExcellenceAward((data.awards || []).filter(approvedRow).filter(isHonorRecord))),
+      mergeRassamHonors(mergeTaizResearchExcellenceAward((data.awards || []).filter(approvedRow).filter(isHonorRecord))),
       row => row.asset_id || normalizedKey(row.title)
     ).length;
     const researchCount = credentials.filter(isResearchConferenceCredential).length;
@@ -2268,14 +2307,15 @@ async function renderExperiences() {
     start_date: "2022-01-15",
     current: true,
     experience_type: "Full-time · On-site",
-    summary: "Full-time STEM technical education and laboratory-engineering role combining practical electronics and robotics training, laboratory development, engineering simulation, project supervision, and student research mentorship.",
+    schoolFiles: [3, 2], period_label: "15 Jan 2022 – Present",
+    summary: "Developed the existing electronics laboratory and established the Robotics and Prototyping Laboratory. Responsibilities include teacher training, student projects and research mentorship.",
     responsibilities: [
       "Delivered a six-month technical training program for physics teachers covering electrical fundamentals, electronic components, analog and digital circuits, measurement principles, experimental verification, circuit construction, Multisim-based simulation, and practical electronics applications.",
       "Established the school's Robotics and Prototyping Laboratory, organized its technical resources and hands-on activities, and equipped it with sensors, motors, Arduino and ESP32 platforms, and an Original Prusa MK4S 3D printer assembled from a kit.",
       "Selected and trained student groups through a progressive pathway from basic electricity, electronics, measurement, and circuit construction to Arduino, ESP32, sensors, motors, embedded systems, robotics, IoT, C++ fundamentals, and PCB design using Proteus.",
       "Trained students in MATLAB and Simulink for engineering modeling and simulation, and in the Artificial Bee Colony (ABC) optimization algorithm using MATLAB.",
       "Mentored students for robotics, AI, embedded-systems, scientific-research, innovation, and science-communication competitions through project development, implementation, testing, research, presentations, and competition preparation.",
-      "Established the annual Engineering Research and Academic Writing Training Program in 2024 and provides structured research training, academic-writing instruction, and ongoing mentorship from research fundamentals to manuscript and conference-paper preparation."
+      "Founded the annual Engineering Research and Academic Writing Training Program in 2024 as part of this full-time role. Each August–April cycle covers literature review, research ethics and manuscript preparation. Students contributed to two IEEE Xplore papers in 2024–25 and four in 2025–26."
     ],
     tags: ["STEM Technical Education", "Laboratory Engineering", "Robotics", "Embedded Systems", "Research Mentorship"],
     visibility: "public",
@@ -2289,7 +2329,7 @@ async function renderExperiences() {
     title: "Physics Teacher — Second Secondary (Grade 11)",
     organization: "Al-Shaheeda Ne'mah Ahmed Rassam Basic and Secondary School for Girls",
     location: "Taiz, Yemen",
-    period_label: "Aug 2023 – May 2025",
+    schoolFiles: [7],     period_label: "Aug 2023 – May 2025",
     current: false,
     experience_type: "Part-time · On-site",
     summary: "Grade 11 physics teaching with practical laboratory integration, demonstrations, measurement, and safe use of experimental resources.",
@@ -2342,7 +2382,7 @@ async function renderExperiences() {
     const responsibilities = asArray(experience.responsibilities);
     const tags = asArray(experience.tags);
     const assets = recordAssets(data, experience, "experiences");
-    return `<article class="timeline-record"><div class="record-date">${escapeHTML(formatExperienceRange(experience))}</div><div class="record-body"><p class="record-type">${escapeHTML(prettyCategory(experience.experience_type || "Experience"))}</p><h3>${escapeHTML(experience.title)}</h3><p class="institution">${escapeHTML(experience.organization || "")}${experience.location ? ` · ${escapeHTML(experience.location)}` : ""}</p>${experience.summary ? `<p class="record-summary">${escapeHTML(experience.summary)}</p>` : ""}${responsibilities.length ? `<ul class="record-bullets">${responsibilities.map(item => `<li>${escapeHTML(item)}</li>`).join("")}</ul>` : ""}${tags.length ? `<div class="project-tags">${tags.map(tag => `<span>${escapeHTML(tag)}</span>`).join("")}</div>` : ""}${inlineAssetStrip(data, assets, { description: experience.summary || "" }, { compact: true, max: 3 })}</div></article>`;
+    return `<article class="timeline-record"><div class="record-date">${escapeHTML(formatExperienceRange(experience))}</div><div class="record-body"><p class="record-type">${escapeHTML(prettyCategory(experience.experience_type || "Experience"))}</p><h3>${escapeHTML(experience.title)}</h3><p class="institution">${escapeHTML(experience.organization || "")}${experience.location ? ` · ${escapeHTML(experience.location)}` : ""}</p>${experience.summary ? `<p class="record-summary">${escapeHTML(experience.summary)}</p>` : ""}${responsibilities.length ? `<ul class="record-bullets">${responsibilities.map(item => `<li>${escapeHTML(item)}</li>`).join("")}</ul>` : ""}${tags.length ? `<div class="project-tags">${tags.map(tag => `<span>${escapeHTML(tag)}</span>`).join("")}</div>` : ""}${schoolDocuments(experience.schoolFiles)}${inlineAssetStrip(data, assets, { description: experience.summary || "" }, { compact: true, max: 3 })}</div></article>`;
   }).join("");
   bindAssetButtons(data);
 }
@@ -2554,7 +2594,7 @@ async function renderHome() {
   const data = await loadData();
   const publications = uniqueRows((data.publications || []).filter(row => approvedRow(row) && row.status === "published"), row => normalizedKey(row.doi_url || row.title));
   const projects = uniqueRows((data.projects || []).filter(approvedRow), row => normalizedKey(row.slug || row.title));
-  const awards = uniqueRows(mergeRassamTextOnlyHonors(mergeTaizResearchExcellenceAward((data.awards || []).filter(approvedRow).filter(isHonorRecord))), row => row.asset_id || normalizedKey(row.title));
+  const awards = uniqueRows(mergeRassamHonors(mergeTaizResearchExcellenceAward((data.awards || []).filter(approvedRow).filter(isHonorRecord))), row => row.asset_id || normalizedKey(row.title));
   const metricPublications = $("#metricPublications");
   if (metricPublications) metricPublications.textContent = publications.length || 8;
   const publicationRoot = $("#homeFeaturedPublications");
